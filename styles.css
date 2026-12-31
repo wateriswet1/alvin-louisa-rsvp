@@ -44,14 +44,36 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Full-bleed Fixed Scenic Backdrop (iOS-safe) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-image:
+    linear-gradient(
+      to bottom,
+      rgba(248, 246, 243, 0.42) 0%,
+      rgba(248, 246, 243, 0.18) 46%,
+      rgba(28, 28, 27, 0.14) 100%
+    ),
+    url("assets/couple-bg.jpg");
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
 /* Page Shell */
 .page-shell {
+  position: relative;
+  z-index: 1;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: clamp(20px, 4.5vw, 52px) clamp(14px, 3vw, 24px) clamp(36px, 5vw, 64px);
+  justify-content: flex-start;
+  padding: clamp(28px, 5vw, 56px) clamp(14px, 3vw, 24px) clamp(180px, 30vh, 280px);
 }
 
 .preview-banner {
@@ -98,10 +120,10 @@ body {
     url("assets/plaster-texture.jpg");
   background-size: cover;
   background-position: center top;
-  border: 1px solid rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.88);
   box-shadow:
-    0 24px 60px rgba(36, 36, 35, 0.08),
-    0 2px 8px rgba(36, 36, 35, 0.04);
+    0 28px 70px rgba(24, 24, 23, 0.18),
+    0 4px 16px rgba(24, 24, 23, 0.08);
   padding: clamp(56px, 11vw, 92px) clamp(26px, 6.5vw, 52px) clamp(44px, 8vw, 64px);
 }
 
