@@ -5,8 +5,8 @@
  * Google Sheet:
  *   1. Logs every submission in an "RSVP Responses" tab (created automatically).
  *   2. Finds matching guest(s) in the "Guestlist" tab across Louisa / Alvin / Friends,
- *      ticks their RSVP checkbox (TRUE) if attending, and appends dietary notes /
- *      remarks into the Remarks column without overwriting existing labels (e.g. VIP).
+ *      ticks their RSVP checkbox (TRUE) if attending, and appends remarks / dietary
+ *      restrictions into the Remarks column without overwriting existing labels (e.g. VIP).
  *
  * Column map in "Guestlist" (1-based column numbers):
  *   - Louisa:  Name = C (3),  Remarks = D (4),  Save the Date = E (5),  Invite Sent = F (6),  RSVP = G (7)
@@ -31,12 +31,12 @@ function doPost(e) {
     var raw = (e && e.postData && e.postData.contents) ? e.postData.contents : "{}";
     var data = JSON.parse(raw);
 
-    var name = String(data.name || "").trim();
-    var side = String(data.side || "").trim();
+    var firstName = String(data.firstName || "").trim();
+    var secondName = String(data.secondName || "").trim();
+    var name = String(data.name || [firstName, secondName].filter(Boolean).join(" ")).trim();
     var attending = String(data.attending || "").toLowerCase() === "yes";
     var guestCount = Number(data.guestCount || (attending ? 1 : 0));
     var additionalGuests = String(data.additionalGuests || "").trim();
-    var dietary = String(data.dietary || "").trim();
     var remarks = String(data.remarks || "").trim();
 
     if (!name) {
@@ -47,23 +47,22 @@ function doPost(e) {
 
     // 1. Update matching rows in Guestlist
     var matchedNames = syncToGuestlist_(ss, {
+      firstName: firstName,
+      secondName: secondName,
       name: name,
-      side: side,
       attending: attending,
       additionalGuests: additionalGuests,
-      dietary: dietary,
       remarks: remarks
     });
 
     // 2. Append full record to RSVP Responses log tab
     logResponse_(ss, {
       timestamp: new Date(),
-      name: name,
-      side: side,
+      firstName: firstName || name,
+      secondName: secondName,
       attending: attending ? "Yes" : "No",
       guestCount: attending ? guestCount : 0,
       additionalGuests: additionalGuests,
-      dietary: attending ? (dietary || "None") : "",
       remarks: remarks,
       matched: matchedNames.length ? matchedNames.join(", ") : "Unmatched — check manually"
     });
@@ -90,8 +89,9 @@ function doGet() {
 }
 
 /**
- * Searches Guestlist for the primary guest and any comma/&-separated
- * accompanying guests, updates their RSVP checkbox, and appends remarks.
+ * Searches Guestlist across all three lists for the primary guest (matching full
+ * name or first name) and any accompanying guests, updates their RSVP checkbox,
+ * and appends remarks / dietary restrictions.
  */
 function syncToGuestlist_(ss, payload) {
   var sheet = ss.getSheetByName(GUESTLIST_TAB);
@@ -101,33 +101,12 @@ function syncToGuestlist_(ss, payload) {
   if (lastRow < 2) return [];
 
   var numRows = lastRow - 1;
-
-  // Build ordered list of sections: prioritize the guest's selected side first
-  var orderedKeys = [];
-  if (payload.side && SECTIONS[payload.side]) {
-    orderedKeys.push(payload.side);
-  }
-  Object.keys(SECTIONS).forEach(function (k) {
-    if (orderedKeys.indexOf(k) === -1) orderedKeys.push(k);
-  });
-
-  // Collect all names to match (primary guest + accompanying guests)
-  var namesToMatch = [payload.name];
-  if (payload.additionalGuests) {
-    payload.additionalGuests
-      .split(/[,;&\n]+|\band\b/i)
-      .map(function (s) { return s.trim(); })
-      .filter(Boolean)
-      .forEach(function (extra) { namesToMatch.push(extra); });
-  }
+  var sectionKeys = Object.keys(SECTIONS);
 
   // Build remark note to append
   var noteParts = [];
   if (!payload.attending) {
     noteParts.push("Declined");
-  }
-  if (payload.attending && payload.dietary && payload.dietary !== "None") {
-    noteParts.push("Dietary: " + payload.dietary);
   }
   if (payload.remarks) {
     noteParts.push(payload.remarks);
@@ -136,35 +115,50 @@ function syncToGuestlist_(ss, payload) {
 
   var matched = [];
 
-  namesToMatch.forEach(function (targetName, idx) {
-    var normTarget = normalize_(targetName);
-    if (!normTarget) return;
+  // Primary guest: try full name first, then fall back to first name alone
+  var primaryFound = findGuestRow_(sheet, numRows, sectionKeys, normalize_(payload.name));
+  if (!primaryFound && payload.firstName && normalize_(payload.firstName) !== normalize_(payload.name)) {
+    primaryFound = findGuestRow_(sheet, numRows, sectionKeys, normalize_(payload.firstName));
+  }
+  if (primaryFound) {
+    applyGuestUpdate_(sheet, primaryFound, payload.attending, remarkAddition);
+    matched.push(primaryFound.sheetName + " (" + primaryFound.sectionKey + " row " + primaryFound.row + ")");
+  }
 
-    var found = findGuestRow_(sheet, numRows, orderedKeys, normTarget);
-    if (!found) return;
-
-    // Tick or untick the RSVP checkbox
-    sheet.getRange(found.row, found.section.rsvpCol).setValue(payload.attending);
-
-    // Append remarks on the primary guest's row (and declined status on accompanying guests)
-    var noteToAdd = idx === 0 ? remarkAddition : (!payload.attending ? "Declined" : "");
-    if (noteToAdd) {
-      var remarkCell = sheet.getRange(found.row, found.section.remarksCol);
-      var existing = String(remarkCell.getValue() || "").trim();
-      if (!existing) {
-        remarkCell.setValue(noteToAdd);
-      } else if (existing.toLowerCase().indexOf(noteToAdd.toLowerCase()) === -1) {
-        remarkCell.setValue(existing + " · " + noteToAdd);
-      }
-    }
-
-    matched.push(found.sheetName + " (" + found.sectionKey + " row " + found.row + ")");
-  });
+  // Accompanying guests
+  if (payload.additionalGuests) {
+    payload.additionalGuests
+      .split(/[,;&\n]+|\band\b/i)
+      .map(function (s) { return s.trim(); })
+      .filter(Boolean)
+      .forEach(function (extra) {
+        var found = findGuestRow_(sheet, numRows, sectionKeys, normalize_(extra));
+        if (found) {
+          applyGuestUpdate_(sheet, found, payload.attending, !payload.attending ? "Declined" : "");
+          matched.push(found.sheetName + " (" + found.sectionKey + " row " + found.row + ")");
+        }
+      });
+  }
 
   return matched;
 }
 
+function applyGuestUpdate_(sheet, found, attending, noteToAdd) {
+  sheet.getRange(found.row, found.section.rsvpCol).setValue(attending);
+  if (noteToAdd) {
+    var remarkCell = sheet.getRange(found.row, found.section.remarksCol);
+    var existing = String(remarkCell.getValue() || "").trim();
+    if (!existing) {
+      remarkCell.setValue(noteToAdd);
+    } else if (existing.toLowerCase().indexOf(noteToAdd.toLowerCase()) === -1) {
+      remarkCell.setValue(existing + " · " + noteToAdd);
+    }
+  }
+}
+
 function findGuestRow_(sheet, numRows, orderedKeys, normTarget) {
+  if (!normTarget) return null;
+
   // Pass 1: exact normalized match
   for (var i = 0; i < orderedKeys.length; i++) {
     var key = orderedKeys[i];
@@ -203,27 +197,25 @@ function logResponse_(ss, row) {
     sheet = ss.insertSheet(RESPONSES_TAB);
     sheet.appendRow([
       "Timestamp",
-      "Guest Name",
-      "Group",
+      "First Name",
+      "Second Name",
       "Attending",
       "Guest Count",
       "Accompanying Guests",
-      "Dietary",
-      "Remarks & Wishes",
+      "Remarks / Dietary Restrictions",
       "Guestlist Match"
     ]);
-    sheet.getRange(1, 1, 1, 9).setFontWeight("bold");
+    sheet.getRange(1, 1, 1, 8).setFontWeight("bold");
     sheet.setFrozenRows(1);
   }
 
   sheet.appendRow([
     row.timestamp,
-    row.name,
-    row.side,
+    row.firstName,
+    row.secondName,
     row.attending,
     row.guestCount,
     row.additionalGuests,
-    row.dietary,
     row.remarks,
     row.matched
   ]);
