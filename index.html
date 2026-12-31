@@ -15,60 +15,56 @@
 </head>
 <body>
   <div class="page-shell">
-    <!-- Subtle Preview Mode Banner (only shown when appsScriptUrl is empty) -->
+    <!-- Subtle Preview Mode Banner (only shown if showPreviewBanner is true and appsScriptUrl is empty) -->
     <div id="previewBanner" class="preview-banner" hidden>
       <span>Preview mode — paste your Google Apps Script URL in <code>config.js</code> to sync live to your Guestlist sheet.</span>
     </div>
 
-    <main class="suite">
-      <!-- Card 1: Sculptural White Plaster Invitation Card -->
-      <section class="invite-card" aria-labelledby="coupleHeading">
-        <div class="invite-inner">
-          <p class="invite-lead" id="inviteLead">join us for the wedding of</p>
+    <!-- Single Unified White Plaster Stationery Card -->
+    <main class="stationery-card" aria-labelledby="coupleHeading">
+      <!-- Invitation Section -->
+      <header class="invite-section">
+        <p class="invite-lead" id="inviteLead">join us for the wedding of</p>
 
-          <h1 class="couple-stack" id="coupleHeading">
-            <span class="partner-name" id="partnerOne">Alvin</span>
-            <span class="ampersand" aria-hidden="true">&amp;</span>
-            <span class="partner-name" id="partnerTwo">Louisa</span>
-          </h1>
+        <h1 class="couple-stack" id="coupleHeading">
+          <span class="partner-name" id="partnerOne">Alvin</span>
+          <span class="ampersand" aria-hidden="true">&amp;</span>
+          <span class="partner-name" id="partnerTwo">Louisa</span>
+        </h1>
 
-          <div class="detail-block">
-            <p class="detail-upper" id="dateUpper">SUNDAY, NOVEMBER 21, 2027</p>
-            <p class="detail-sub" id="timeWords">at twelve o’clock in the afternoon</p>
-          </div>
-
-          <div class="detail-block">
-            <p class="detail-upper" id="venueUpper">FOUR SEASONS HOTEL SINGAPORE</p>
-            <p class="detail-sub">
-              <a
-                id="venueMapLink"
-                class="venue-link"
-                href="https://maps.google.com/?q=Four+Seasons+Hotel+Singapore,+190+Orchard+Blvd"
-                target="_blank"
-                rel="noopener noreferrer"
-              ><span id="venueRoom">Crescent Ballroom, Singapore</span></a>
-            </p>
-          </div>
-
-          <p class="invite-closing" id="inviteClosing">wedding luncheon to follow</p>
-
-          <div class="invite-actions">
-            <a href="#rsvpCard" class="pill-link">Respond Below</a>
-            <button type="button" id="openStdBtn" class="text-link">View Save the Date</button>
-          </div>
+        <div class="detail-block">
+          <p class="detail-upper" id="dateUpper">SUNDAY, NOVEMBER 21, 2027</p>
+          <p class="detail-sub" id="timeWords">at twelve o’clock in the afternoon</p>
         </div>
-      </section>
 
-      <!-- Card 2: Matching Minimalist RSVP Reply Card -->
-      <section id="rsvpCard" class="reply-card" aria-labelledby="rsvpHeading">
-        <!-- RSVP Form View -->
+        <div class="detail-block">
+          <p class="detail-upper" id="venueUpper">FOUR SEASONS HOTEL SINGAPORE</p>
+          <p class="detail-sub">
+            <a
+              id="venueMapLink"
+              class="venue-link"
+              href="https://maps.google.com/?q=Four+Seasons+Hotel+Singapore,+190+Orchard+Blvd"
+              target="_blank"
+              rel="noopener noreferrer"
+            ><span id="venueRoom">Crescent Ballroom, Singapore</span></a>
+          </p>
+        </div>
+
+        <p class="invite-closing" id="inviteClosing">wedding luncheon to follow</p>
+
+        <button type="button" id="openStdBtn" class="text-link">View Save the Date</button>
+      </header>
+
+      <hr class="ornament-rule" aria-hidden="true" />
+
+      <!-- Unified RSVP Section -->
+      <section id="rsvpSection" class="rsvp-section" aria-labelledby="rsvpHeading">
+        <!-- Form View -->
         <div id="formSection">
-          <header class="reply-header">
-            <h2 id="rsvpHeading" class="reply-title">RSVP</h2>
-            <p class="reply-sub">kindly respond by <span id="deadlineDisplay">1 October 2027</span></p>
-          </header>
-
-          <hr class="hairline" />
+          <div class="rsvp-header">
+            <h2 id="rsvpHeading" class="rsvp-title">RSVP</h2>
+            <p class="rsvp-sub">kindly respond by <span id="deadlineDisplay">1 October 2027</span></p>
+          </div>
 
           <form id="rsvpForm" novalidate>
             <!-- Attendance Toggle -->
@@ -93,37 +89,36 @@
               <p class="field-error" id="attendingError" role="alert"></p>
             </fieldset>
 
-            <!-- Guest Name & Group -->
+            <!-- First Name | Second Name -->
             <div class="field-row">
               <div class="field-group">
-                <label class="field-label" for="guestName">Full Name <span class="req" aria-hidden="true">*</span></label>
+                <label class="field-label" for="firstName">First Name <span class="req" aria-hidden="true">*</span></label>
                 <input
                   type="text"
-                  id="guestName"
-                  name="name"
+                  id="firstName"
+                  name="firstName"
                   class="text-input"
-                  placeholder="As on your invitation"
-                  autocomplete="name"
+                  placeholder="First name"
+                  autocomplete="given-name"
                   required
                 />
-                <p class="field-error" id="nameError" role="alert"></p>
+                <p class="field-error" id="firstNameError" role="alert"></p>
               </div>
 
               <div class="field-group">
-                <label class="field-label" for="guestSide">Guest Group <span class="req" aria-hidden="true">*</span></label>
-                <div class="select-wrap">
-                  <select id="guestSide" name="side" class="text-input select-input" required>
-                    <option value="" disabled selected>Select group</option>
-                    <option value="Louisa">Louisa’s Family</option>
-                    <option value="Alvin">Alvin’s Family</option>
-                    <option value="Friends">Friends</option>
-                  </select>
-                </div>
-                <p class="field-error" id="sideError" role="alert"></p>
+                <label class="field-label" for="secondName">Second Name</label>
+                <input
+                  type="text"
+                  id="secondName"
+                  name="secondName"
+                  class="text-input"
+                  placeholder="Second name"
+                  autocomplete="family-name"
+                />
               </div>
             </div>
 
-            <!-- Conditional Attending Details -->
+            <!-- Conditional Guest Count (when attending) -->
             <div id="attendingDetails" class="attending-details" hidden>
               <div class="field-row">
                 <div class="field-group">
@@ -151,57 +146,17 @@
                   />
                 </div>
               </div>
-
-              <!-- Dietary Preferences -->
-              <fieldset class="field-group">
-                <legend class="field-label">Dietary Preferences</legend>
-                <div class="chip-grid">
-                  <label class="chip">
-                    <input type="checkbox" name="dietary" value="None" checked />
-                    <span>No restrictions</span>
-                  </label>
-                  <label class="chip">
-                    <input type="checkbox" name="dietary" value="Vegetarian" />
-                    <span>Vegetarian</span>
-                  </label>
-                  <label class="chip">
-                    <input type="checkbox" name="dietary" value="No Pork / Halal" />
-                    <span>No Pork / Halal</span>
-                  </label>
-                  <label class="chip">
-                    <input type="checkbox" name="dietary" value="No Beef" />
-                    <span>No Beef</span>
-                  </label>
-                  <label class="chip">
-                    <input type="checkbox" name="dietary" value="Seafood Allergy" />
-                    <span>Seafood Allergy</span>
-                  </label>
-                  <label class="chip">
-                    <input type="checkbox" name="dietary" value="Other" id="dietaryOtherCheck" />
-                    <span>Other</span>
-                  </label>
-                </div>
-                <div id="dietaryOtherWrap" class="sub-field" hidden>
-                  <input
-                    type="text"
-                    id="dietaryOtherText"
-                    name="dietaryOther"
-                    class="text-input"
-                    placeholder="Please specify allergies or dietary needs"
-                  />
-                </div>
-              </fieldset>
             </div>
 
-            <!-- Remarks & Wishes -->
+            <!-- Remarks / Dietary Restrictions -->
             <div class="field-group">
-              <label class="field-label" for="remarks">Remarks &amp; Wishes <span class="opt">(Optional)</span></label>
+              <label class="field-label" for="remarks">Remarks / Dietary Restrictions <span class="opt">(Optional)</span></label>
               <textarea
                 id="remarks"
                 name="remarks"
                 class="text-input textarea-input"
                 rows="3"
-                placeholder="Baby chair needed, arrival notes, or a note for Alvin &amp; Louisa…"
+                placeholder="Any dietary restrictions, allergies, baby chair needed, or a note for us…"
               ></textarea>
             </div>
 
@@ -221,7 +176,7 @@
         <!-- Confirmation View -->
         <div id="confirmSection" class="confirm-section" hidden aria-live="polite">
           <div class="confirm-mark" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
               <path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </div>
@@ -235,12 +190,6 @@
             <button type="button" id="resetBtn" class="btn-ghost">Submit another response</button>
           </div>
         </div>
-
-        <footer class="card-footer">
-          <span id="footerMonogram">A &amp; L</span>
-          <span class="dot" aria-hidden="true">·</span>
-          <span id="footerDressCode">Smart Casual / Cocktail</span>
-        </footer>
       </section>
     </main>
   </div>
