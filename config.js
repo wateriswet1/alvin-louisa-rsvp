@@ -1,14 +1,14 @@
 // ============================================================================
-// Alvin & Louisa — Wedding RSVP Configuration
+// Louisa & Alvin — Wedding RSVP Configuration
 // Edit the values below anytime to update your site details.
 // ============================================================================
 
 window.WEDDING_CONFIG = {
   // Couple & event details
-  partnerOne: "Alvin",
-  partnerTwo: "Louisa",
-  coupleNames: "Alvin & Louisa",
-  monogram: "A & L",
+  partnerOne: "Louisa",
+  partnerTwo: "Alvin",
+  coupleNames: "Louisa & Alvin",
+  monogram: "L & A",
   leadIn: "join us for the wedding of",
   dateUpper: "SUNDAY, NOVEMBER 21, 2027",
   dateDisplay: "Sunday, 21 November 2027",
@@ -28,7 +28,7 @@ window.WEDDING_CONFIG = {
     startLocal: "20271121T120000",
     endLocal: "20271121T153000",
     timeZone: "Asia/Singapore",
-    description: "Wedding Luncheon of Alvin & Louisa at Four Seasons Hotel Singapore, Crescent Ballroom."
+    description: "Wedding Luncheon of Louisa & Alvin at Four Seasons Hotel Singapore, Crescent Ballroom."
   },
 
   // Google Apps Script Web App URL (from Deploy -> New deployment -> Web app)
