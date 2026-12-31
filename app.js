@@ -21,8 +21,6 @@
   setText("venueRoom", cfg.venueRoom);
   setText("inviteClosing", cfg.closingLine);
   setText("deadlineDisplay", cfg.rsvpDeadline);
-  setText("footerMonogram", cfg.monogram);
-  setText("footerDressCode", cfg.dressCode);
 
   const mapLink = document.getElementById("venueMapLink");
   if (mapLink && cfg.venueMapUrl) {
@@ -63,15 +61,11 @@
   const confirmSection = document.getElementById("confirmSection");
   const attendingRadios = form.querySelectorAll('input[name="attending"]');
   const attendingDetails = document.getElementById("attendingDetails");
-  const guestNameInput = document.getElementById("guestName");
-  const guestSideSelect = document.getElementById("guestSide");
+  const firstNameInput = document.getElementById("firstName");
+  const secondNameInput = document.getElementById("secondName");
   const guestCountSelect = document.getElementById("guestCount");
   const additionalGuestsGroup = document.getElementById("additionalGuestsGroup");
   const additionalGuestsInput = document.getElementById("additionalGuests");
-  const dietaryCheckboxes = Array.from(form.querySelectorAll('input[name="dietary"]'));
-  const dietaryOtherCheck = document.getElementById("dietaryOtherCheck");
-  const dietaryOtherWrap = document.getElementById("dietaryOtherWrap");
-  const dietaryOtherText = document.getElementById("dietaryOtherText");
   const remarksInput = document.getElementById("remarks");
   const submitBtn = document.getElementById("submitBtn");
   const submitError = document.getElementById("submitError");
@@ -96,38 +90,10 @@
     }
   });
 
-  // Mutual exclusivity for "No restrictions" vs specific dietary chips
-  dietaryCheckboxes.forEach((cb) => {
-    cb.addEventListener("change", () => {
-      if (cb.value === "None" && cb.checked) {
-        dietaryCheckboxes.forEach((other) => {
-          if (other.value !== "None") other.checked = false;
-        });
-      } else if (cb.value !== "None" && cb.checked) {
-        const noneBox = dietaryCheckboxes.find((x) => x.value === "None");
-        if (noneBox) noneBox.checked = false;
-      }
-
-      if (!dietaryCheckboxes.some((x) => x.checked)) {
-        const noneBox = dietaryCheckboxes.find((x) => x.value === "None");
-        if (noneBox) noneBox.checked = true;
-      }
-
-      dietaryOtherWrap.hidden = !dietaryOtherCheck.checked;
-      if (!dietaryOtherCheck.checked) {
-        dietaryOtherText.value = "";
-      }
-    });
-  });
-
   // Clear inline validation errors on edit
-  guestNameInput.addEventListener("input", () => {
-    guestNameInput.classList.remove("is-invalid");
-    setFieldError("nameError", "");
-  });
-  guestSideSelect.addEventListener("change", () => {
-    guestSideSelect.classList.remove("is-invalid");
-    setFieldError("sideError", "");
+  firstNameInput.addEventListener("input", () => {
+    firstNameInput.classList.remove("is-invalid");
+    setFieldError("firstNameError", "");
   });
 
   function setFieldError(id, msg) {
@@ -140,19 +106,6 @@
     return checked ? checked.value : "";
   }
 
-  function getDietarySummary() {
-    const selected = dietaryCheckboxes
-      .filter((cb) => cb.checked && cb.value !== "None")
-      .map((cb) => {
-        if (cb.value === "Other") {
-          const custom = dietaryOtherText.value.trim();
-          return custom ? `Other: ${custom}` : "Other";
-        }
-        return cb.value;
-      });
-    return selected.length ? selected.join(", ") : "None";
-  }
-
   function validate() {
     let valid = true;
 
@@ -161,15 +114,9 @@
       valid = false;
     }
 
-    if (!guestNameInput.value.trim()) {
-      guestNameInput.classList.add("is-invalid");
-      setFieldError("nameError", "Please enter your name.");
-      valid = false;
-    }
-
-    if (!guestSideSelect.value) {
-      guestSideSelect.classList.add("is-invalid");
-      setFieldError("sideError", "Please select your guest group.");
+    if (!firstNameInput.value.trim()) {
+      firstNameInput.classList.add("is-invalid");
+      setFieldError("firstNameError", "Please enter your first name.");
       valid = false;
     }
 
@@ -223,8 +170,8 @@
     setText(
       "confirmMessage",
       attending
-        ? `Your RSVP has been recorded, ${payload.name}. We look forward to seeing you on ${cfg.dateDisplay || "21 November 2027"}.`
-        : `We’ll miss having you there, ${payload.name}, and appreciate your warm wishes.`
+        ? `Your RSVP has been recorded, ${payload.firstName}. We look forward to seeing you on ${cfg.dateDisplay || "21 November 2027"}.`
+        : `We’ll miss having you there, ${payload.firstName}, and appreciate your warm wishes.`
     );
 
     const summaryEl = document.getElementById("confirmSummary");
@@ -232,7 +179,6 @@
 
     const rows = [
       ["Guest", payload.name],
-      ["Group", payload.side === "Friends" ? "Friends" : `${payload.side}’s Family`],
       ["Response", attending ? "Joyfully Accepts" : "Regretfully Declines"]
     ];
 
@@ -241,7 +187,6 @@
       if (payload.additionalGuests) {
         rows.push(["Accompanying", payload.additionalGuests]);
       }
-      rows.push(["Dietary", payload.dietary]);
     }
 
     if (payload.remarks) {
@@ -260,7 +205,7 @@
     calendarBtn.hidden = !attending;
     formSection.hidden = true;
     confirmSection.hidden = false;
-    document.getElementById("rsvpCard").scrollIntoView({ behavior: "smooth", block: "start" });
+    document.getElementById("rsvpSection").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   form.addEventListener("submit", async (e) => {
@@ -270,13 +215,17 @@
     if (!validate()) return;
 
     const attending = getSelectedAttendance();
+    const firstName = firstNameInput.value.trim();
+    const secondName = secondNameInput.value.trim();
+    const fullName = [firstName, secondName].filter(Boolean).join(" ");
+
     const payload = {
-      name: guestNameInput.value.trim(),
-      side: guestSideSelect.value,
+      firstName,
+      secondName,
+      name: fullName,
       attending,
       guestCount: attending === "yes" ? parseInt(guestCountSelect.value, 10) : 0,
       additionalGuests: attending === "yes" ? additionalGuestsInput.value.trim() : "",
-      dietary: attending === "yes" ? getDietarySummary() : "",
       remarks: remarksInput.value.trim(),
       submittedAt: new Date().toISOString()
     };
@@ -336,10 +285,9 @@
     form.reset();
     attendingDetails.hidden = true;
     additionalGuestsGroup.hidden = true;
-    dietaryOtherWrap.hidden = true;
     submitError.hidden = true;
     confirmSection.hidden = true;
     formSection.hidden = false;
-    document.getElementById("rsvpCard").scrollIntoView({ behavior: "smooth", block: "start" });
+    document.getElementById("rsvpSection").scrollIntoView({ behavior: "smooth", block: "start" });
   });
 })();
