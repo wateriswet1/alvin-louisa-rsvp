@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alvin &amp; Louisa — Wedding RSVP</title>
+  <meta name="description" content="Join us for the wedding of Alvin &amp; Louisa — Sunday, November 21, 2027 at Four Seasons Hotel Singapore, Crescent Ballroom." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,400;1,400;1,500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <!-- Subtle Preview Mode Banner (only shown when appsScriptUrl is empty) -->
+    <div id="previewBanner" class="preview-banner" hidden>
+      <span>Preview mode — paste your Google Apps Script URL in <code>config.js</code> to sync live to your Guestlist sheet.</span>
+    </div>
+
+    <main class="suite">
+      <!-- Card 1: Sculptural White Plaster Invitation Card -->
+      <section class="invite-card" aria-labelledby="coupleHeading">
+        <div class="invite-inner">
+          <p class="invite-lead" id="inviteLead">join us for the wedding of</p>
+
+          <h1 class="couple-stack" id="coupleHeading">
+            <span class="partner-name" id="partnerOne">Alvin</span>
+            <span class="ampersand" aria-hidden="true">&amp;</span>
+            <span class="partner-name" id="partnerTwo">Louisa</span>
+          </h1>
+
+          <div class="detail-block">
+            <p class="detail-upper" id="dateUpper">SUNDAY, NOVEMBER 21, 2027</p>
+            <p class="detail-sub" id="timeWords">at twelve o’clock in the afternoon</p>
+          </div>
+
+          <div class="detail-block">
+            <p class="detail-upper" id="venueUpper">FOUR SEASONS HOTEL SINGAPORE</p>
+            <p class="detail-sub">
+              <a
+                id="venueMapLink"
+                class="venue-link"
+                href="https://maps.google.com/?q=Four+Seasons+Hotel+Singapore,+190+Orchard+Blvd"
+                target="_blank"
+                rel="noopener noreferrer"
+              ><span id="venueRoom">Crescent Ballroom, Singapore</span></a>
+            </p>
+          </div>
+
+          <p class="invite-closing" id="inviteClosing">wedding luncheon to follow</p>
+
+          <div class="invite-actions">
+            <a href="#rsvpCard" class="pill-link">Respond Below</a>
+            <button type="button" id="openStdBtn" class="text-link">View Save the Date</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Card 2: Matching Minimalist RSVP Reply Card -->
+      <section id="rsvpCard" class="reply-card" aria-labelledby="rsvpHeading">
+        <!-- RSVP Form View -->
+        <div id="formSection">
+          <header class="reply-header">
+            <h2 id="rsvpHeading" class="reply-title">RSVP</h2>
+            <p class="reply-sub">kindly respond by <span id="deadlineDisplay">1 October 2027</span></p>
+          </header>
+
+          <hr class="hairline" />
+
+          <form id="rsvpForm" novalidate>
+            <!-- Attendance Toggle -->
+            <fieldset class="field-group">
+              <legend class="field-label">Will you be attending? <span class="req" aria-hidden="true">*</span></legend>
+              <div class="segmented" role="radiogroup" aria-label="Attendance">
+                <label class="seg-option">
+                  <input type="radio" name="attending" value="yes" required />
+                  <span class="seg-face">
+                    <span class="seg-title">Joyfully Accepts</span>
+                    <span class="seg-hint">I’ll be there to celebrate</span>
+                  </span>
+                </label>
+                <label class="seg-option">
+                  <input type="radio" name="attending" value="no" required />
+                  <span class="seg-face">
+                    <span class="seg-title">Regretfully Declines</span>
+                    <span class="seg-hint">Sending wishes from afar</span>
+                  </span>
+                </label>
+              </div>
+              <p class="field-error" id="attendingError" role="alert"></p>
+            </fieldset>
+
+            <!-- Guest Name & Group -->
+            <div class="field-row">
+              <div class="field-group">
+                <label class="field-label" for="guestName">Full Name <span class="req" aria-hidden="true">*</span></label>
+                <input
+                  type="text"
+                  id="guestName"
+                  name="name"
+                  class="text-input"
+                  placeholder="As on your invitation"
+                  autocomplete="name"
+                  required
+                />
+                <p class="field-error" id="nameError" role="alert"></p>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="guestSide">Guest Group <span class="req" aria-hidden="true">*</span></label>
+                <div class="select-wrap">
+                  <select id="guestSide" name="side" class="text-input select-input" required>
+                    <option value="" disabled selected>Select group</option>
+                    <option value="Louisa">Louisa’s Family</option>
+                    <option value="Alvin">Alvin’s Family</option>
+                    <option value="Friends">Friends</option>
+                  </select>
+                </div>
+                <p class="field-error" id="sideError" role="alert"></p>
+              </div>
+            </div>
+
+            <!-- Conditional Attending Details -->
+            <div id="attendingDetails" class="attending-details" hidden>
+              <div class="field-row">
+                <div class="field-group">
+                  <label class="field-label" for="guestCount">Number of Guests</label>
+                  <div class="select-wrap">
+                    <select id="guestCount" name="guestCount" class="text-input select-input">
+                      <option value="1" selected>1 guest (just me)</option>
+                      <option value="2">2 guests</option>
+                      <option value="3">3 guests</option>
+                      <option value="4">4 guests</option>
+                      <option value="5">5 guests</option>
+                      <option value="6">6+ guests</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="field-group" id="additionalGuestsGroup" hidden>
+                  <label class="field-label" for="additionalGuests">Accompanying Guests</label>
+                  <input
+                    type="text"
+                    id="additionalGuests"
+                    name="additionalGuests"
+                    class="text-input"
+                    placeholder="Names of family / +1"
+                  />
+                </div>
+              </div>
+
+              <!-- Dietary Preferences -->
+              <fieldset class="field-group">
+                <legend class="field-label">Dietary Preferences</legend>
+                <div class="chip-grid">
+                  <label class="chip">
+                    <input type="checkbox" name="dietary" value="None" checked />
+                    <span>No restrictions</span>
+                  </label>
+                  <label class="chip">
+                    <input type="checkbox" name="dietary" value="Vegetarian" />
+                    <span>Vegetarian</span>
+                  </label>
+                  <label class="chip">
+                    <input type="checkbox" name="dietary" value="No Pork / Halal" />
+                    <span>No Pork / Halal</span>
+                  </label>
+                  <label class="chip">
+                    <input type="checkbox" name="dietary" value="No Beef" />
+                    <span>No Beef</span>
+                  </label>
+                  <label class="chip">
+                    <input type="checkbox" name="dietary" value="Seafood Allergy" />
+                    <span>Seafood Allergy</span>
+                  </label>
+                  <label class="chip">
+                    <input type="checkbox" name="dietary" value="Other" id="dietaryOtherCheck" />
+                    <span>Other</span>
+                  </label>
+                </div>
+                <div id="dietaryOtherWrap" class="sub-field" hidden>
+                  <input
+                    type="text"
+                    id="dietaryOtherText"
+                    name="dietaryOther"
+                    class="text-input"
+                    placeholder="Please specify allergies or dietary needs"
+                  />
+                </div>
+              </fieldset>
+            </div>
+
+            <!-- Remarks & Wishes -->
+            <div class="field-group">
+              <label class="field-label" for="remarks">Remarks &amp; Wishes <span class="opt">(Optional)</span></label>
+              <textarea
+                id="remarks"
+                name="remarks"
+                class="text-input textarea-input"
+                rows="3"
+                placeholder="Baby chair needed, arrival notes, or a note for Alvin &amp; Louisa…"
+              ></textarea>
+            </div>
+
+            <!-- Submission Status Error -->
+            <div id="submitError" class="submit-error" role="alert" hidden></div>
+
+            <!-- Submit Button -->
+            <div class="form-actions">
+              <button type="submit" id="submitBtn" class="btn-primary">
+                <span class="btn-label">Confirm RSVP</span>
+                <span class="btn-spinner" aria-hidden="true"></span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Confirmation View -->
+        <div id="confirmSection" class="confirm-section" hidden aria-live="polite">
+          <div class="confirm-mark" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <h2 id="confirmTitle" class="confirm-title">Thank you</h2>
+          <p id="confirmMessage" class="confirm-message"></p>
+
+          <dl id="confirmSummary" class="confirm-summary"></dl>
+
+          <div class="confirm-actions">
+            <button type="button" id="calendarBtn" class="btn-primary">Add to Calendar</button>
+            <button type="button" id="resetBtn" class="btn-ghost">Submit another response</button>
+          </div>
+        </div>
+
+        <footer class="card-footer">
+          <span id="footerMonogram">A &amp; L</span>
+          <span class="dot" aria-hidden="true">·</span>
+          <span id="footerDressCode">Smart Casual / Cocktail</span>
+        </footer>
+      </section>
+    </main>
+  </div>
+
+  <!-- Lightbox Modal for Save the Date Card -->
+  <div id="stdModal" class="modal" role="dialog" aria-modal="true" aria-label="Save the Date card" hidden>
+    <div class="modal-backdrop" id="stdBackdrop"></div>
+    <div class="modal-dialog">
+      <button type="button" id="closeStdBtn" class="modal-close" aria-label="Close">&times;</button>
+      <img
+        src="assets/save-the-date.jpg"
+        alt="Save the Date card for Alvin &amp; Louisa"
+        class="modal-image"
+      />
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
