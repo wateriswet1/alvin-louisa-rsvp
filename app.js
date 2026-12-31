@@ -250,15 +250,15 @@
     const dtStart = cal.startLocal || "20271121T120000";
     const dtEnd = cal.endLocal || "20271121T153000";
     const tz = cal.timeZone || "Asia/Singapore";
-    const summary = `${cfg.coupleNames || "Alvin & Louisa"} — ${cfg.eventTitle || "Wedding Luncheon"}`;
+    const summary = `${cfg.coupleNames || "Louisa & Alvin"} — ${cfg.eventTitle || "Wedding Luncheon"}`;
     const locationParts = [cfg.venueName, cfg.venueRoom, cfg.venueAddress].filter(Boolean);
     const location = locationParts.join(", ") || "Four Seasons Hotel Singapore";
-    const description = cal.description || "Celebrating the wedding luncheon of Alvin & Louisa.";
+    const description = cal.description || "Celebrating the wedding luncheon of Louisa & Alvin.";
 
     const ics = [
       "BEGIN:VCALENDAR",
       "VERSION:2.0",
-      "PRODID:-//Alvin & Louisa Wedding//RSVP//EN",
+      "PRODID:-//Louisa & Alvin Wedding//RSVP//EN",
       "BEGIN:VEVENT",
       `DTSTART;TZID=${tz}:${dtStart}`,
       `DTEND;TZID=${tz}:${dtEnd}`,
@@ -273,7 +273,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "alvin-and-louisa-wedding.ics";
+    a.download = "louisa-and-alvin-wedding.ics";
     document.body.appendChild(a);
     a.click();
     a.remove();
